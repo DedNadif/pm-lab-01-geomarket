@@ -70,3 +70,9 @@
 Источник: [OpenStreetMap](https://www.openstreetmap.org/).
 
 Описание лицензии: [Open Data Commons Open Database License](https://opendatacommons.org/licenses/odbl/).
+
+Обработанные слои, полученные из OpenStreetMap, распространяются на условиях ODbL 1.0.
+
+Для слоя districts.gpkg необходимо подтвердить лицензию исходного набора BDGA до его распространения.
+
+Лицензии на программный код и геоданные рассматриваются отдельно.
