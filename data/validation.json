@@ -1,5 +1,5 @@
 {
-  "_comment": "Правила проверки слоёв в data/processed для scripts/validate_data.py. Замените значения под свой проект.",
+  "_comment": "Правила проверки слоёв в data/processed для scripts/validate_data.py. Проект geomarket, Антананариву. bbox = границы boundary.gpkg (буфер 10 км от центра). min_count чуть ниже фактического числа объектов на загрузке 20.11.2026, чтобы обновление OSM не ломало проверку, а потеря большей части слоя — ломала.",
   "crs": "EPSG:4326",
   "bbox": [
     47.4307,
@@ -14,14 +14,17 @@
         "Polygon",
         "MultiPolygon"
       ],
-      "min_count": 1
+      "min_count": 1,
+      "required": [
+        "display_name"
+      ]
     },
     "districts": {
       "geometry": [
         "Polygon",
         "MultiPolygon"
       ],
-      "min_count": 5,
+      "min_count": 7,
       "id": [
         "osm_type",
         "osm_id"
@@ -30,17 +33,18 @@
         "name"
       ]
     },
-    "water_points": {
+    "residential": {
       "geometry": [
-        "Point"
+        "Polygon",
+        "MultiPolygon"
       ],
-      "min_count": 50,
+      "min_count": 6500,
       "id": [
         "osm_type",
         "osm_id"
       ],
       "required": [
-        "amenity"
+        "building"
       ]
     },
     "parks": {
@@ -48,24 +52,26 @@
         "Polygon",
         "MultiPolygon"
       ],
-      "min_count": 20,
-      "id": [
-        "osm_type",
-        "osm_id"
-      ]
-    },
-    "residential": {
-      "geometry": [
-        "Polygon",
-        "MultiPolygon"
-      ],
-      "min_count": 1000,
+      "min_count": 25,
       "id": [
         "osm_type",
         "osm_id"
       ],
       "required": [
-        "building"
+        "leisure"
+      ]
+    },
+    "water_points": {
+      "geometry": [
+        "Point"
+      ],
+      "min_count": 200,
+      "id": [
+        "osm_type",
+        "osm_id"
+      ],
+      "required": [
+        "amenity"
       ]
     }
   }
