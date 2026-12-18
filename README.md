@@ -4,9 +4,7 @@
 
 **Вариант:** 1. Геомаркетинг: выбор точки для кофейни или пункта выдачи · **Город / регион:** Антананариву.
 
-<!-- С ЛР 4: значок автопроверки. Замените OWNER/REPO на свой репозиторий и уберите знаки комментария вокруг строки ниже.
-![ci](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
--->
+![ci](https://github.com/DedNadif/pm-lab-01-geomarket/actions/workflows/ci.yml/badge.svg)
 
 ## Команда
 
