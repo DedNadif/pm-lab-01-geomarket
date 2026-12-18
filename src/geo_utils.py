@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import geopandas as gpd
+import pandas as pd
 
 
 def to_metric(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -50,3 +51,59 @@ def share_within(targets: gpd.GeoDataFrame, sources: gpd.GeoDataFrame, distance_
         return 0.0
     dist = nearest_distance(targets, sources)
     return float((dist <= distance_m).mean())
+
+
+def count_within(targets: gpd.GeoDataFrame, sources: gpd.GeoDataFrame, radius_m: float) -> pd.Series:
+    """Число объектов sources не дальше radius_m метров от каждого объекта targets (FR-02).
+
+    Пример: число конкурентов в радиусе 300 м от каждой кандидатной локации.
+    Объект ровно на границе радиуса считается внутри.
+    """
+    if radius_m <= 0:
+        raise ValueError("Радиус должен быть положительным")
+    _require_metric(targets, sources)
+    counts = pd.Series(0, index=targets.index, dtype="int64")
+    if targets.empty or sources.empty:
+        return counts
+    pairs = gpd.sjoin(
+        targets[["geometry"]], sources[["geometry"]], how="inner", predicate="dwithin", distance=radius_m
+    )
+    found = pairs.groupby(level=0).size()
+    counts.loc[found.index] = found.to_numpy()
+    return counts
+
+
+def normalize(values: pd.Series, higher_is_better: bool = True) -> pd.Series:
+    """Приводит показатель к шкале 0–1 (min-max) для расчёта рейтинга.
+
+    higher_is_better=False для показателей, где меньше — лучше (например, число конкурентов):
+    тогда лучшее значение получает 1, худшее 0.
+    Если у всех локаций значение одинаковое, показатель их не различает: все получают 0.5.
+    """
+    if values.isna().any():
+        raise ValueError("В показателе есть пропуски. Заполните или исключите их до нормализации")
+    lo, hi = values.min(), values.max()
+    if hi == lo:
+        return pd.Series(0.5, index=values.index)
+    scaled = (values - lo) / (hi - lo)
+    return scaled if higher_is_better else 1 - scaled
+
+
+def weighted_score(
+    indicators: pd.DataFrame, weights: dict[str, float], lower_is_better: tuple[str, ...] = ()
+) -> pd.Series:
+    """Итоговый балл привлекательности локаций, 0–1 (FR-04).
+
+    indicators — таблица «локация × показатель» в исходных единицах;
+    weights — вес каждого показателя, сумма весов равна 1;
+    lower_is_better — показатели, где меньшее значение лучше (например, "competitors_300m").
+    """
+    if abs(sum(weights.values()) - 1) > 1e-9:
+        raise ValueError(f"Сумма весов {sum(weights.values()):.3f}, должна быть 1")
+    missing = set(weights) - set(indicators.columns)
+    if missing:
+        raise ValueError(f"В таблице нет показателей: {', '.join(sorted(missing))}")
+    score = pd.Series(0.0, index=indicators.index)
+    for name, weight in weights.items():
+        score += weight * normalize(indicators[name], higher_is_better=name not in lower_is_better)
+    return score
