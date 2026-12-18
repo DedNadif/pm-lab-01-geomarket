@@ -61,7 +61,6 @@ def count_within(targets: gpd.GeoDataFrame, sources: gpd.GeoDataFrame, radius_m:
     """
     if radius_m <= 0:
         raise ValueError("Радиус должен быть положительным")
-    _require_metric(targets, sources)
     counts = pd.Series(0, index=targets.index, dtype="int64")
     if targets.empty or sources.empty:
         return counts
